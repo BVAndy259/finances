@@ -121,18 +121,17 @@ export default function LoansPage() {
     .reduce((total, loan) => total + Number(loan.remainingAmount), 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {loans.length} {loans.length === 1 ? 'préstamo' : 'préstamos'}
-          </p>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Préstamos</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Por cobrar en esta vista: {formatCurrency(pendingTotal)}
+          <h1 className="text-[22px] font-semibold leading-tight text-ink">Préstamos</h1>
+          <p className="mt-1 text-sm text-muted">
+            {loans.length} {loans.length === 1 ? 'préstamo' : 'préstamos'} · Por cobrar:{' '}
+            <span className="font-semibold tabular-nums text-ink">{formatCurrency(pendingTotal)}</span>
           </p>
         </div>
         <Button
+          className="w-full sm:w-auto"
           onClick={() => setCreateOpen(true)}
           disabled={accountsList.length === 0}
         >
@@ -253,15 +252,43 @@ export default function LoansPage() {
                   </div>
                 </dl>
 
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                  {loan.dueDate
-                    ? `Vence el ${formatDateOnly(loan.dueDate)}`
-                    : 'Sin fecha límite'}
-                </p>
+                {(() => {
+                  const total = Number(loan.amount);
+                  const paidPct =
+                    total > 0
+                      ? Math.min(100, Math.round((Number(loan.paidAmount) / total) * 100))
+                      : paid
+                        ? 100
+                        : 0;
+                  return (
+                    <div className="mt-4">
+                      <div
+                        className="h-2 overflow-hidden rounded-full bg-surface-2"
+                        role="progressbar"
+                        aria-valuenow={paidPct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Cobrado: ${paidPct}%`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-amber-500"
+                          style={{ width: `${paidPct}%` }}
+                        />
+                      </div>
+                      <p className="mt-1.5 text-xs tabular-nums text-muted">
+                        {paidPct}% cobrado ·{' '}
+                        {loan.dueDate
+                          ? `vence el ${formatDateOnly(loan.dueDate)}`
+                          : 'sin fecha límite'}
+                      </p>
+                    </div>
+                  );
+                })()}
 
-                <div className="mt-4 flex justify-end border-t border-slate-100 dark:border-slate-800 pt-4">
+                <div className="mt-4 flex justify-end border-t border-line pt-4">
                   <Button
                     variant="secondary"
+                    className="w-full sm:w-auto"
                     disabled={paid || accountsList.length === 0}
                     onClick={() => setPayingLoan(loan)}
                   >

@@ -16,13 +16,8 @@ export function getStoredTheme(): Theme | null {
 }
 
 export function getPreferredTheme(): Theme {
-  if (typeof window === 'undefined') {
-    return 'light';
-  }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  // Dark-first default; an explicit stored preference overrides this.
+  return 'dark';
 }
 
 export function getResolvedTheme(): Theme {
@@ -30,9 +25,9 @@ export function getResolvedTheme(): Theme {
     return 'light';
   }
 
-  return document.documentElement.getAttribute('data-theme') === 'dark'
-    ? 'dark'
-    : 'light';
+  return document.documentElement.getAttribute('data-theme') === 'light'
+    ? 'light'
+    : 'dark';
 }
 
 export function applyTheme(theme: Theme): void {

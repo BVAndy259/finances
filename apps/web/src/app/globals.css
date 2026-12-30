@@ -2,15 +2,103 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/*
+ * Semantic tokens. Utilities such as `bg-surface` read these variables, so
+ * switching `data-theme` restyles the whole app without touching components.
+ * Dark is the default (see layout.tsx); light remains fully supported.
+ */
 :root {
   color-scheme: light;
+  --app-bg: #f3f5f4;
+  --surface: #ffffff;
+  --surface-2: #edf1ef;
+  --line: #e0e6e2;
+  --handle: #cbd5cf;
+  --ink: #101613;
+  --muted: #5f6d66;
+  --accent: #059669;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #0b0f0e;
+  --surface: #141918;
+  --surface-2: #1d2422;
+  --line: #232b28;
+  --handle: #39423e;
+  --ink: #f0f4f1;
+  --muted: #9aa79f;
+  --accent: #34d399;
+
+  /* Retune the slate scale only inside the dark theme, so legacy
+     `dark:` classes across pages land on the new surfaces/borders. */
+  --color-slate-50: #0b0f0e;
+  --color-slate-100: #edf2ef;
+  --color-slate-200: #d7ded9;
+  --color-slate-300: #c9d2cc;
+  --color-slate-400: #a8b3ac;
+  --color-slate-500: #93a099;
+  --color-slate-600: #dde5df;
+  --color-slate-700: #2e3833;
+  --color-slate-800: #1d2422;
+  --color-slate-900: #141918;
+  --color-slate-950: #0b0f0e;
+}
+
+@utility bg-app {
+  background-color: var(--app-bg);
+}
+
+@utility bg-surface {
+  background-color: var(--surface);
+}
+
+@utility bg-surface-2 {
+  background-color: var(--surface-2);
+}
+
+@utility border-line {
+  border-color: var(--line);
+}
+
+@utility text-ink {
+  color: var(--ink);
+}
+
+@utility text-muted {
+  color: var(--muted);
+}
+
+@utility bg-handle {
+  background-color: var(--handle);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 html {
-  background-color: var(--color-slate-50);
+  background-color: var(--app-bg);
+  -webkit-tap-highlight-color: transparent;
 }
 
-html[data-theme='dark'] {
-  color-scheme: dark;
-  background-color: var(--color-slate-950);
+body {
+  font-family:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

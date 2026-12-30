@@ -85,7 +85,7 @@ export function LoanPaymentForm({
       <div>
         <label
           htmlFor="payment-account"
-          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-[13px] font-medium text-muted"
         >
           Cuenta donde recibes el abono
         </label>
@@ -97,7 +97,7 @@ export function LoanPaymentForm({
           ))}
         </Select>
         {errors.accountId && (
-          <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p className="mt-1.5 text-[13px] text-rose-600 dark:text-rose-400">
             {errors.accountId.message}
           </p>
         )}
@@ -106,7 +106,7 @@ export function LoanPaymentForm({
       <div>
         <label
           htmlFor="payment-amount"
-          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-[13px] font-medium text-muted"
         >
           Monto del abono
         </label>
@@ -117,17 +117,17 @@ export function LoanPaymentForm({
           {...register('amount')}
         />
         {errors.amount && (
-          <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.amount.message}</p>
+          <p className="mt-1.5 text-[13px] text-rose-600 dark:text-rose-400">{errors.amount.message}</p>
         )}
       </div>
 
       {serverError && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+        <p className="rounded-xl bg-rose-500/10 px-3 py-2.5 text-sm text-rose-700 dark:text-rose-300">
           {serverError}
         </p>
       )}
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">
         <Button
           variant="secondary"
           onClick={onCancel}
