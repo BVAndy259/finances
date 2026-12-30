@@ -5,7 +5,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <Loader2
       className={cn(
-        'h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400',
+        'h-5 w-5 motion-safe:animate-spin text-emerald-600 dark:text-emerald-400',
         className,
       )}
     />

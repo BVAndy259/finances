@@ -86,9 +86,9 @@ describe('DashboardService', () => {
     ]);
 
     const summary = await service.getSummary(user);
-    const now = new Date();
-    const expectedMonth = `${now.getUTCFullYear()}-${String(
-      now.getUTCMonth() + 1,
+    const nowInPeru = new Date(new Date().getTime() - 5 * 60 * 60 * 1000);
+    const expectedMonth = `${nowInPeru.getUTCFullYear()}-${String(
+      nowInPeru.getUTCMonth() + 1,
     ).padStart(2, '0')}`;
 
     expect(summary.month).toBe(expectedMonth);
@@ -99,7 +99,7 @@ describe('DashboardService', () => {
     expect(summary.pendingLoansTotal.toFixed(2)).toBe('60.00');
   });
 
-  it('usa el rango UTC del mes solicitado', async () => {
+  it('usa el rango horario de Perú (UTC-5) del mes solicitado', async () => {
     accounts.findByUserId.mockResolvedValue([]);
     transactions.sumByUserIdAndTypes.mockResolvedValue(new Decimal(0));
     transactions.findByUserId.mockResolvedValue({ items: [], total: 0 });
@@ -111,8 +111,8 @@ describe('DashboardService', () => {
     expect(transactions.sumByUserIdAndTypes).toHaveBeenCalledWith(
       'user-1',
       ['INGRESO'],
-      new Date(Date.UTC(2026, 1, 1)),
-      new Date(Date.UTC(2026, 2, 1)),
+      new Date('2026-02-01T05:00:00.000Z'),
+      new Date('2026-03-01T05:00:00.000Z'),
     );
   });
 

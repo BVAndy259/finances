@@ -37,30 +37,34 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <button
         type="button"
         aria-label="Cerrar"
-        className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70"
+        className="absolute inset-0 bg-black/60"
         onClick={onClose}
       />
+      {/* Bottom sheet on phones, centered dialog from `sm` up. No blur or
+          heavy shadows: cheap to composite on low-end GPUs. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink motion-safe:animate-[sheet-in_0.18s_ease-out] sm:max-w-md sm:rounded-3xl"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-            {title}
-          </h2>
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-handle sm:hidden"
+        />
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h2 className="pt-2 text-lg font-semibold sm:pt-0">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label="Cerrar"
+            className="-mr-2 -mt-1 grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         {children}

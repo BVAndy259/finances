@@ -113,18 +113,16 @@ export default function AccountsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {accounts.length} {accounts.length === 1 ? 'cuenta' : 'cuentas'}
-          </p>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Cuentas</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Saldo total: {formatCurrency(totalBalance)}
+          <h1 className="text-[22px] font-semibold leading-tight text-ink">Cuentas</h1>
+          <p className="mt-1 text-sm text-muted">
+            {accounts.length} {accounts.length === 1 ? 'cuenta' : 'cuentas'} · Saldo total:{' '}
+            <span className="font-semibold tabular-nums text-ink">{formatCurrency(totalBalance)}</span>
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button className="w-full sm:w-auto" onClick={openCreate}>
           <Plus className="h-4 w-4" />
           Nueva cuenta
         </Button>
@@ -173,26 +171,27 @@ export default function AccountsPage() {
                 </span>
               </div>
 
-              <p className="mt-5 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+              <p className="mt-5 text-[26px] font-semibold tabular-nums text-ink">
                 {formatCurrency(account.balance, account.currency)}
               </p>
 
-              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+              <div className="mt-5 flex items-center justify-end gap-2 border-t border-line pt-4">
                 <Button
                   variant="ghost"
-                  className="px-2"
+                  size="icon"
                   onClick={() => openEdit(account)}
                   aria-label={`Editar ${account.name}`}
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil className="h-5 w-5" />
                 </Button>
                 <Button
                   variant="ghost"
-                  className="px-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  size="icon"
+                  className="text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
                   onClick={() => requestDelete(account)}
                   aria-label={`Eliminar ${account.name}`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-5 w-5" />
                 </Button>
               </div>
             </article>
@@ -231,7 +230,7 @@ export default function AccountsPage() {
           </p>
         )}
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             variant="secondary"
             onClick={() => setDeleting(null)}

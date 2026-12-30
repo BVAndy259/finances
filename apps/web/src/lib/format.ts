@@ -47,6 +47,7 @@ export function formatMonth(value: string): string {
   return new Intl.DateTimeFormat('es-PE', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(date);
 }
 

@@ -28,6 +28,8 @@ export interface DashboardSummary {
 }
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+// Perú es UTC-5 sin horario de verano: el mes del usuario empieza a las 05:00 UTC.
+const BUSINESS_TIMEZONE_OFFSET_MS = 5 * 60 * 60 * 1000;
 
 @Injectable()
 export class DashboardService {
@@ -97,8 +99,9 @@ export class DashboardService {
     label: string;
   } {
     const now = new Date();
-    let year = now.getUTCFullYear();
-    let monthIndex = now.getUTCMonth();
+    const localNow = new Date(now.getTime() - BUSINESS_TIMEZONE_OFFSET_MS);
+    let year = localNow.getUTCFullYear();
+    let monthIndex = localNow.getUTCMonth();
 
     if (month !== undefined) {
       const match = MONTH_PATTERN.exec(month);
@@ -112,8 +115,12 @@ export class DashboardService {
       monthIndex = Number.parseInt(match[2], 10) - 1;
     }
 
-    const from = new Date(Date.UTC(year, monthIndex, 1));
-    const to = new Date(Date.UTC(year, monthIndex + 1, 1));
+    const from = new Date(
+      Date.UTC(year, monthIndex, 1) + BUSINESS_TIMEZONE_OFFSET_MS,
+    );
+    const to = new Date(
+      Date.UTC(year, monthIndex + 1, 1) + BUSINESS_TIMEZONE_OFFSET_MS,
+    );
     const label = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
 
     return { from, to, label };

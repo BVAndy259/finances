@@ -1,9 +1,16 @@
 'use client';
 
 import { TRANSACTION_TYPES } from '@expense-tracker/shared';
-import { ArrowLeftRight, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  ChevronDown,
+  SlidersHorizontal,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { cn } from '@/lib/cn';
 import { MovementForm } from '@/components/transactions/movement-form';
 import { TransferForm } from '@/components/transactions/transfer-form';
 import { Button } from '@/components/ui/button';
@@ -52,6 +59,7 @@ export default function TransactionsPage() {
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
   const [formKind, setFormKind] = useState<FormKind>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const filters = useMemo<TransactionFilters>(
     () => ({
@@ -134,47 +142,54 @@ export default function TransactionsPage() {
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeFilterCount = [accountId, type, from, to].filter(Boolean).length;
+
+  const quickFilters: Array<{ label: string; value: string }> = [
+    { label: 'Todos', value: '' },
+    { label: 'Ingresos', value: 'INGRESO' },
+    { label: 'Egresos', value: 'EGRESO' },
+  ];
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-            Transacciones
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Historial de gastos, ingresos y transferencias.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() => setFormKind('expense')}
-            disabled={accountsList.length === 0}
-          >
-            <TrendingDown className="h-4 w-4" />
-            Gasto
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setFormKind('income')}
-            disabled={accountsList.length === 0}
-          >
-            <TrendingUp className="h-4 w-4" />
-            Ingreso
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setFormKind('transfer')}
-            disabled={accountsList.length < 2}
-          >
-            <ArrowLeftRight className="h-4 w-4" />
-            Transferir
-          </Button>
-        </div>
+    <div className="space-y-4">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-tight text-ink">Movimientos</h1>
+        <p className="mt-1 text-sm text-muted">
+          Gastos, ingresos y transferencias.
+        </p>
       </header>
 
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+        <Button
+          size="compact"
+          onClick={() => setFormKind('expense')}
+          disabled={accountsList.length === 0}
+        >
+          <TrendingDown className="h-4 w-4 shrink-0" />
+          Gasto
+        </Button>
+        <Button
+          variant="secondary"
+          size="compact"
+          onClick={() => setFormKind('income')}
+          disabled={accountsList.length === 0}
+        >
+          <TrendingUp className="h-4 w-4 shrink-0" />
+          Ingreso
+        </Button>
+        <Button
+          variant="secondary"
+          size="compact"
+          onClick={() => setFormKind('transfer')}
+          disabled={accountsList.length < 2}
+        >
+          <ArrowLeftRight className="h-4 w-4 shrink-0" />
+          Transferir
+        </Button>
+      </div>
+
       {accountsList.length === 0 && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
           Necesitas al menos una cuenta para registrar movimientos.{' '}
           <Link href="/accounts" className="font-medium underline">
             Crea una cuenta
@@ -183,12 +198,56 @@ export default function TransactionsPage() {
         </p>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="flex items-center gap-2">
+        <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto" role="group" aria-label="Filtro rápido por tipo">
+          {quickFilters.map((filter) => (
+            <button
+              key={filter.value || 'all'}
+              type="button"
+              onClick={() => {
+                setType(filter.value);
+                setPage(1);
+              }}
+              aria-pressed={type === filter.value}
+              className={cn(
+                'min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors',
+                type === filter.value
+                  ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                  : 'border-line bg-surface text-muted hover:text-ink',
+              )}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowFilters((value) => !value)}
+          aria-expanded={showFilters}
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-medium text-muted transition hover:text-ink"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          Filtros
+          {activeFilterCount > 0 && (
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-[11px] font-bold text-emerald-950">
+              {activeFilterCount}
+            </span>
+          )}
+          <ChevronDown className={cn('h-4 w-4 transition-transform', showFilters && 'rotate-180')} />
+        </button>
+      </div>
+
+      <section
+        className={cn(
+          'rounded-2xl border border-line bg-surface p-4',
+          !showFilters && 'hidden',
+        )}
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div>
             <label
               htmlFor="filter-account"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="mb-1.5 block text-[13px] font-medium text-muted"
             >
               Cuenta
             </label>
@@ -212,7 +271,7 @@ export default function TransactionsPage() {
           <div>
             <label
               htmlFor="filter-type"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="mb-1.5 block text-[13px] font-medium text-muted"
             >
               Tipo
             </label>
@@ -236,7 +295,7 @@ export default function TransactionsPage() {
           <div>
             <label
               htmlFor="filter-from"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="mb-1.5 block text-[13px] font-medium text-muted"
             >
               Desde
             </label>
@@ -254,7 +313,7 @@ export default function TransactionsPage() {
           <div>
             <label
               htmlFor="filter-to"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="mb-1.5 block text-[13px] font-medium text-muted"
             >
               Hasta
             </label>
@@ -281,22 +340,22 @@ export default function TransactionsPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5 shadow-sm">
+      <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="h-12 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"
+                className="h-14 rounded-xl bg-surface-2 motion-safe:animate-pulse"
               />
             ))}
           </div>
         ) : isError || !data ? (
           <div>
-            <p className="text-sm font-semibold text-red-800 dark:text-red-300">
+            <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">
               No se pudieron cargar las transacciones
             </p>
-            <p className="mt-1 text-sm text-red-700 dark:text-red-300">
+            <p className="mt-1 text-sm text-rose-700 dark:text-rose-300">
               {getErrorMessage(error)}
             </p>
             <Button
@@ -308,27 +367,47 @@ export default function TransactionsPage() {
             </Button>
           </div>
         ) : data.items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="py-10 text-center text-sm text-muted">
             No hay transacciones para los filtros seleccionados.
           </p>
         ) : (
           <>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-line">
               {data.items.map((transaction) => {
                 const positive = INCOME_TYPES.has(
                   transaction.transactionType,
                 );
+                const isTransfer =
+                  transaction.transactionType.includes('TRANSFERENCIA');
 
                 return (
                   <li
                     key={transaction.id}
-                    className="flex items-center justify-between gap-3 py-3"
+                    className="flex items-center gap-3 py-3"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <span
+                      className={cn(
+                        'grid h-10 w-10 shrink-0 place-items-center rounded-full',
+                        isTransfer
+                          ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                          : positive
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                      )}
+                    >
+                      {isTransfer ? (
+                        <ArrowLeftRight className="h-4 w-4" />
+                      ) : positive ? (
+                        <TrendingUp className="h-4 w-4" />
+                      ) : (
+                        <TrendingDown className="h-4 w-4" />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">
                         {transaction.description}
                       </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-xs text-muted">
                         {transactionLabel(transaction.transactionType)} ·{' '}
                         {accountNames.get(transaction.accountId) ?? 'Cuenta'} ·{' '}
                         {formatDate(transaction.transactionDate)}
@@ -338,9 +417,14 @@ export default function TransactionsPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 text-sm font-semibold ${
-                        positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
-                      }`}
+                      className={cn(
+                        'shrink-0 text-sm font-semibold tabular-nums',
+                        isTransfer
+                          ? 'text-sky-600 dark:text-sky-400'
+                          : positive
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400',
+                      )}
                     >
                       {positive ? '+' : '-'}
                       {formatCurrency(
@@ -353,21 +437,25 @@ export default function TransactionsPage() {
               })}
             </ul>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {total} {total === 1 ? 'movimiento' : 'movimientos'} · página{' '}
-                {page} de {totalPages}
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-4">
+              <p className="text-xs tabular-nums text-muted">
+                {total} {total === 1 ? 'movimiento' : 'movimientos'}
               </p>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <Button
                   variant="secondary"
+                  size="compact"
                   disabled={page <= 1}
                   onClick={() => setPage((current) => current - 1)}
                 >
                   Anterior
                 </Button>
+                <span className="min-w-14 text-center text-sm tabular-nums text-muted">
+                  {page}/{totalPages}
+                </span>
                 <Button
                   variant="secondary"
+                  size="compact"
                   disabled={page >= totalPages}
                   onClick={() => setPage((current) => current + 1)}
                 >
